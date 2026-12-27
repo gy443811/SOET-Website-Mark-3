@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}People{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="shell">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'home' %}">Home</a> <span aria-hidden="true">/</span> <span class="current">People</span>
+    </nav>
+    <h1>Leadership &amp; Faculty</h1>
+    <p class="lede">Experienced academicians, researchers, and mentors shaping tomorrow’s engineers.</p>
+  </div>
+</section>
+
+<section class="section" id="leadership">
+  <div class="shell">
+    <span class="eyebrow">SCHOOL LEADERSHIP</span>
+    <h2>Dean &amp; Head of Department</h2>
+    <span class="heading-rule"></span>
+
+    {% if dean %}
+      <article class="leader-card reveal">
+        <div class="leader-media">
+          {% if dean.photo %}
+            <img src="{{ dean.photo.url }}" alt="{{ dean.name }}">
+          {% else %}
+            <div class="initials-avatar lg">{{ dean.initials }}</div>
+          {% endif %}
+        </div>
+        <div class="leader-body">
+          <span class="badge badge-navy" style="margin-bottom:10px;">{{ dean.get_role_display }}</span>
+          <h3>{{ dean.name }}</h3>
+          <p class="dean-role">{{ dean.designation }}</p>
+          {% if dean.qualification or dean.experience_years %}
+            <div class="meta-chips" style="margin-bottom:12px;">
+              {% if dean.qualification %}<span class="badge badge-soft">{{ dean.qualification }}</span>{% endif %}
+              {% if dean.experience_years %}<span class="badge badge-gold">{{ dean.experience_years }} Experience</span>{% endif %}
+            </div>
+          {% endif %}
+          <p>{{ dean.bio|default:"Details will be updated soon." }}</p>
+          <div class="profile-actions">
+            {% if dean.linkedin_url %}<a href="{{ dean.linkedin_url }}" target="_blank" rel="noopener" class="btn btn-ghost">in LinkedIn</a>{% endif %}
+            <a href="mailto:{{ dean.email|default:site.email }}" class="btn btn-navy">✉ Contact</a>
+          </div>
+        </div>
+      </article>
+    {% endif %}
+
+    {% if hod %}
+      <article class="leader-card alt reveal">
+        <div class="leader-media">
+          {% if hod.photo %}
+            <img src="{{ hod.photo.url }}" alt="{{ hod.name }}">
+          {% else %}
+            <div class="initials-avatar lg">{{ hod.initials }}</div>
+          {% endif %}
+        </div>
+        <div class="leader-body">
+          <span class="badge badge-gold" style="margin-bottom:10px;">{{ hod.get_role_display }}</span>
+          <h3>{{ hod.name }}</h3>
+          <p class="dean-role">{{ hod.designation }}</p>
+          {% if hod.qualification or hod.experience_years %}
+            <div class="meta-chips" style="margin-bottom:12px;">
+              {% if hod.qualification %}<span class="badge badge-soft">{{ hod.qualification }}</span>{% endif %}
+              {% if hod.experience_years %}<span class="badge badge-gold">{{ hod.experience_years }} Experience</span>{% endif %}
+            </div>
+          {% endif %}
+          <p>{{ hod.bio|default:"Details will be added soon." }}</p>
+          <div class="profile-actions">
+            {% if hod.linkedin_url %}<a href="{{ hod.linkedin_url }}" target="_blank" rel="noopener" class="btn btn-ghost">in LinkedIn</a>{% endif %}
+            <a href="mailto:{{ hod.email|default:site.email }}" class="btn btn-navy">✉ Contact</a>
+          </div>
+        </div>
+      </article>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section-alt" id="faculty">
+  <div class="shell">
+    <div class="section-split-head">
+      <div>
+        <span class="eyebrow">FACULTY &amp; COORDINATORS</span>
+        <h2>Faculty Directory</h2>
+        <span class="heading-rule"></span>
+      </div>
+      <span class="result-count" id="facultyCount">Showing {{ faculty_count }} of {{ faculty_count }} faculty</span>
+    </div>
+
+    <div class="faculty-controls">
+      <input type="search" id="facultySearch" placeholder="Search by name, designation, or specialization..." aria-label="Search faculty">
+      {% if designations %}
+        <select id="facultyDesig" aria-label="Filter by designation">
+          <option value="">All Designations</option>
+          {% for d in designations %}
+            <option value="{{ d }}">{{ d }}</option>
+          {% endfor %}
+        </select>
+      {% endif %}
+      {% if specializations %}
+        <select id="facultySpec" aria-label="Filter by specialization">
+          <option value="">All Specializations</option>
+          {% for s in specializations %}
+            <option value="{{ s }}">{{ s }}</option>
+          {% endfor %}
+        </select>
+      {% endif %}
+      <button type="button" class="btn btn-ghost" id="facultyReset" style="display:none;">Reset</button>
+    </div>
+
+    <div class="grid grid-4" id="facultyGrid">
+      {% for f in faculty %}
+        <article class="faculty-card reveal" data-faculty-card
+                 data-name="{{ f.name }}"
+                 data-designation="{{ f.designation }}"
+                 data-spec="{{ f.specialization }}"
+                 data-qual="{{ f.qualification }}">
+          {% if f.photo %}
+            <img src="{{ f.photo.url }}" alt="{{ f.name }}" loading="lazy">
+          {% else %}
+            <div class="initials-avatar md">{{ f.initials }}</div>
+          {% endif %}
+          <h4>{{ f.name }}</h4>
+          <p class="role">{{ f.designation }}</p>
+          {% if f.qualification %}<p class="qual">{{ f.qualification }}</p>{% endif %}
+          {% if f.specialization %}<p class="spec">{{ f.specialization }}</p>{% endif %}
+          <div class="profile-actions center">
+            {% if f.linkedin_url %}<a href="{{ f.linkedin_url }}" target="_blank" rel="noopener" class="mini-link">in LinkedIn</a>{% endif %}
+            <a href="mailto:{{ f.email|default:site.email }}" class="mini-link">✉ Contact</a>
+          </div>
+        </article>
+      {% empty %}
+        <div class="placeholder-card" style="grid-column:1 / -1;">
+          <div class="icon">🧑‍🏫</div>
+          <h3>Faculty directory is empty</h3>
+          <p>Add faculty members from the admin panel to populate this directory.</p>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="placeholder-card" id="facultyEmpty" style="display:none;margin-top:20px;">
+      <div class="icon">🔍</div>
+      <h3>No matching faculty found</h3>
+      <p>Try clearing your search or selecting a different filter.</p>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

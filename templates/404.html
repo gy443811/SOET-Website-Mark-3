@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found{% endblock %}
+
+{% block content %}
+<section class="section error-section">
+  <div class="shell error-box">
+    <span class="error-code">404</span>
+    <h1>We couldn’t find that page</h1>
+    <p>The page you’re looking for may have been moved, renamed, or no longer exists.</p>
+    <div class="hero-actions" style="justify-content:center;">
+      <a href="{% url 'home' %}" class="btn btn-navy">Back to Home</a>
+      <a href="{% url 'academics' %}" class="btn btn-ghost">Explore Programmes</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Committees{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="shell">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'home' %}">Home</a> <span aria-hidden="true">/</span> <span class="current">Committees</span>
+    </nav>
+    <h1>Committees &amp; Teams</h1>
+    <p class="lede">Ensuring governance, student welfare, discipline, and innovation through dedicated committees.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    <span class="eyebrow">GOVERNANCE &amp; COORDINATION</span>
+    <h2>Statutory &amp; Departmental Committees</h2>
+    <span class="heading-rule"></span>
+    <p class="section-intro">Select a committee below to inspect its mandate and approved members.</p>
+
+    {% if committees %}
+      <div class="committee-layout reveal">
+        <div class="committee-tabs" role="tablist" aria-label="Committees">
+          {% for c in committees %}
+            <button type="button"
+                    role="tab"
+                    id="tab-{{ c.slug }}"
+                    aria-controls="panel-{{ c.slug }}"
+                    aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+                    class="committee-tab {% if forloop.first %}active{% endif %}"
+                    data-committee-tab="{{ c.slug }}">
+              <span>{{ c.name }}</span>
+              <span aria-hidden="true">›</span>
+            </button>
+          {% endfor %}
+        </div>
+
+        <div>
+          {% for c in committees %}
+            <div role="tabpanel"
+                 id="panel-{{ c.slug }}"
+                 aria-labelledby="tab-{{ c.slug }}"
+                 class="committee-panel {% if forloop.first %}active{% endif %}"
+                 data-committee-panel="{{ c.slug }}">
+              <div class="committee-panel-head">
+                <div>
+                  <h3>{{ c.name }}</h3>
+                  <span class="heading-rule"></span>
+                </div>
+                <span class="badge badge-soft">{{ c.members.all|length }} Member{{ c.members.all|length|pluralize }}</span>
+              </div>
+
+              <div class="committee-purpose-box">
+                <h4>Purpose &amp; Responsibilities</h4>
+                <p>{{ c.purpose|default:"Details will be updated soon by the department." }}</p>
+              </div>
+
+              <h4 style="margin-top:24px;">Approved Members</h4>
+              {% for m in c.members.all %}
+                <div class="member-row">
+                  <div class="member-left">
+                    <span class="member-avatar">{{ m.name|slice:":1"|upper }}</span>
+                    <div>
+                      <strong>{{ m.name }}</strong>
+                      <div class="notice-meta">{{ m.designation|default:"Designation to be updated" }}</div>
+                    </div>
+                  </div>
+                  <span class="badge {% if m.role == 'coordinator' %}badge-navy{% else %}badge-gold{% endif %}">
+                    {{ m.get_role_display }}
+                  </span>
+                </div>
+              {% empty %}
+                <p class="notice-meta">Members will be added soon.</p>
+              {% endfor %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% else %}
+      <div class="placeholder-card">
+        <div class="icon">🏛️</div>
+        <h3>Committees coming soon</h3>
+        <p>Create committees and add members from the admin panel.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

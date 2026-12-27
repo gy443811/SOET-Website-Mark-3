@@ -1,0 +1,35 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('SOET Admin') }}{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/admin_custom.css' %}">
+{% endblock %}
+
+{% block extrahead %}
+  {{ block.super }}
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+{% endblock %}
+
+{% block branding %}
+<div class="soet-adm-brand">
+  <a href="{% url 'admin:index' %}" class="soet-adm-brand-link">
+    {% if site.logo %}
+      <img src="{{ site.logo.url }}" alt="" class="soet-adm-brand-logo">
+    {% endif %}
+    <span class="soet-adm-brand-text">
+      <strong>{{ site.university_name|default:"Sanskaram University" }}</strong>
+      <small>{{ site.school_name|default:"SOET" }} &middot; Admin Portal</small>
+    </span>
+  </a>
+</div>
+{% endblock %}
+
+{% block nav-global %}
+  <a href="{% url 'home' %}" target="_blank" rel="noopener" class="soet-adm-live-link">View Live Site ↗</a>
+{% endblock %}

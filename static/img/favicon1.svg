@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <path d="M32 4 L56 12 V30 C56 45 45 55 32 60 C19 55 8 45 8 30 V12 Z" fill="#06234e" stroke="#e5b82e" stroke-width="3.5"/>
+  <path d="M32 9 L51 15.5 V30 C51 42 42.5 50 32 54.5 Z" fill="#e5b82e"/>
+  <text x="32" y="39" font-family="Georgia, serif" font-size="22" font-weight="700" text-anchor="middle" fill="#ffffff" stroke="#06234e" stroke-width="0.6">S</text>
+</svg>

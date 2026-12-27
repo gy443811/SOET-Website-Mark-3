@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="shell">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'home' %}">Home</a> <span aria-hidden="true">/</span> <span class="current">About</span>
+    </nav>
+    <h1>About the Department</h1>
+    <p class="lede">Building disciplined, future-ready engineers grounded in fundamentals, research, and ethics.</p>
+  </div>
+</section>
+
+<section class="section" id="overview">
+  <div class="shell about-flex reveal">
+    <div class="text">
+      <span class="eyebrow">OVERVIEW</span>
+      <h2>{{ site.school_name }}</h2>
+      <span class="heading-rule"></span>
+      <p class="lead-copy">{{ site.about_full_text }}</p>
+      <div class="inline-stats">
+        <div><strong>{{ stats.programmes }}</strong><span>Programmes</span></div>
+        <div><strong>{{ stats.subjects }}</strong><span>Subjects Mapped</span></div>
+        <div><strong>{{ stats.faculty }}</strong><span>Faculty Members</span></div>
+        <div><strong>{{ stats.committees }}</strong><span>Committees</span></div>
+      </div>
+    </div>
+    {% if site.about_image %}
+      <div class="media framed-media">
+        <img src="{{ site.about_image.url }}" alt="{{ site.school_name }} classroom">
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section-alt" id="vision-mission">
+  <div class="shell grid grid-2">
+    <div class="card vm-card reveal">
+      <span class="vm-icon" aria-hidden="true">🎯</span>
+      <h3>Our Vision</h3>
+      <span class="heading-rule"></span>
+      <p>{{ site.vision_text|default:"To be added by the department." }}</p>
+    </div>
+    <div class="card vm-card reveal">
+      <span class="vm-icon" aria-hidden="true">🚀</span>
+      <h3>Our Mission</h3>
+      <span class="heading-rule"></span>
+      <p>{{ site.mission_text|default:"To be added by the department." }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="labs">
+  <div class="shell">
+    <span class="eyebrow">FACILITIES</span>
+    <h2>Labs &amp; Infrastructure</h2>
+    <span class="heading-rule"></span>
+    <p class="section-intro">State-of-the-art computing, electronics, and collaborative environments designed for hands-on learning and practical training.</p>
+
+    {% if lab_slides %}
+      <div class="carousel-wrapper reveal" data-carousel>
+        <div class="carousel">
+          <div class="carousel-track">
+            {% for slide in lab_slides %}
+              <div class="carousel-slide {% if forloop.first %}active{% endif %}">
+                <img src="{{ slide.image_url }}" alt="{{ slide.title }}">
+                <div class="carousel-caption">
+                  <span class="badge badge-gold" style="margin-bottom:6px;">{{ slide.album_title }}</span>
+                  <h4>{{ slide.title }}</h4>
+                  {% if slide.description %}<p>{{ slide.description }}</p>{% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+          {% if lab_slides|length > 1 %}
+            <button class="carousel-arrow prev" type="button" aria-label="Previous slide">‹</button>
+            <button class="carousel-arrow next" type="button" aria-label="Next slide">›</button>
+          {% endif %}
+        </div>
+
+        {% if lab_slides|length > 1 %}
+          <div class="carousel-thumbs">
+            {% for slide in lab_slides %}
+              <button type="button" class="{% if forloop.first %}active{% endif %}" aria-label="Show slide {{ forloop.counter }}: {{ slide.title }}">
+                <img src="{{ slide.image_url }}" alt="">
+              </button>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="placeholder-card">
+        <div class="icon">🧪</div>
+        <h3>Lab photos coming soon</h3>
+        <p>Add Lab / Infrastructure albums from the admin panel to populate this carousel.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section-alt" id="research">
+  <div class="shell">
+    <span class="eyebrow">OUTCOMES</span>
+    <h2>Research &amp; Achievements</h2>
+    <span class="heading-rule"></span>
+    {% if has_research_content %}
+      <div class="card reveal">{{ site.research_achievements_text|linebreaks }}</div>
+    {% else %}
+      <div class="placeholder-card reveal">
+        <div class="icon">🏆</div>
+        <h3>Research &amp; Achievements</h3>
+        <p>This section is currently being updated with faculty publications, ongoing research projects, grants, patents, and student awards. Check back soon.</p>
+        <span class="badge badge-gold">Coming Soon</span>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

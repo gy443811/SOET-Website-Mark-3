@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Academics{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="shell">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'home' %}">Home</a> <span aria-hidden="true">/</span> <span class="current">Academics</span>
+    </nav>
+    <h1>Engineering &amp; Technology Programmes</h1>
+    <p class="lede">Explore industry-ready degree programmes, semester subjects, syllabus, notes, and previous year question papers.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    <div class="filter-toolbar">
+      <input type="search" id="courseSearch" placeholder="Search programme by name or branch code (e.g. CSE, 301, AI)..." aria-label="Search programmes">
+      {% if degree_types|length > 1 %}
+        <div class="pill-group" role="group" aria-label="Filter by degree type">
+          <button type="button" class="filter-pill active" data-degree-filter="">All</button>
+          {% for dt in degree_types %}
+            <button type="button" class="filter-pill" data-degree-filter="{{ dt }}">{{ dt }}</button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="grid grid-3" id="courseGrid">
+      {% for course in courses %}
+        <article class="course-card reveal" data-course-card data-search="{{ course.name }} {{ course.full_name }} {{ course.code }}" data-degree="{{ course.degree_type }}">
+          <div class="badge-row">
+            <span class="badge badge-navy">{{ course.degree_type }}</span>
+            {% if course.code %}<span class="branch-code">Code {{ course.code }}</span>{% endif %}
+          </div>
+          <h3>{{ course.name }}</h3>
+          <p class="course-full">{{ course.full_name }}</p>
+          <div class="course-meta-strip">
+            <span>⏱ {{ course.duration_years }} ({{ course.duration_semesters }} Sem)</span>
+            <span>📚 {{ course.subject_count }} subject{{ course.subject_count|pluralize }}</span>
+          </div>
+          <a href="{% url 'course_detail' course.slug %}" class="btn btn-gold" style="width:100%;justify-content:center;">Explore Programme →</a>
+        </article>
+      {% empty %}
+        <div class="placeholder-card" style="grid-column:1 / -1;">
+          <div class="icon">🎓</div>
+          <h3>No programmes added yet</h3>
+          <p>Add courses from the admin panel to list them here.</p>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="placeholder-card" id="courseEmpty" style="display:none;margin-top:20px;">
+      <div class="icon">🔍</div>
+      <h3>No matching programmes found</h3>
+      <p>Try a different keyword or clear the search box.</p>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

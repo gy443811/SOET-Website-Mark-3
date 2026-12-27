@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ subject.name }} — {{ course.name }}{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="shell">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'home' %}">Home</a> <span aria-hidden="true">/</span>
+      <a href="{% url 'academics' %}">Academics</a> <span aria-hidden="true">/</span>
+      <a href="{% url 'course_detail' course.slug %}">{{ course.name }}</a> <span aria-hidden="true">/</span>
+      <span class="current">{{ subject.name }}</span>
+    </nav>
+    <h1>{{ subject.name }}</h1>
+    <div class="hero-meta-pills">
+      <span class="hero-stat-pill">{{ course.name }}</span>
+      <span class="hero-stat-pill">Semester {{ subject.semester }}</span>
+      {% if subject.code %}<span class="hero-stat-pill">{{ subject.code }}</span>{% endif %}
+      {% if subject.credits %}<span class="hero-stat-pill">{{ subject.credits }} Credits</span>{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    <div class="material-list">
+      <div class="card material-group">
+        <h4><span aria-hidden="true">📝</span> Lecture Notes</h4>
+        <span class="heading-rule"></span>
+        {% for m in grouped.notes %}
+          <div class="material-file">
+            <div class="material-meta">
+              <strong>{{ m.title }}</strong>
+              <small>{{ m.file_ext }}{% if m.file_size_display %} &middot; {{ m.file_size_display }}{% endif %}</small>
+            </div>
+            <div class="material-actions">
+              <a href="{{ m.file.url }}" target="_blank" rel="noopener" class="mini-link" title="Open in new tab">View ↗</a>
+              <a href="{{ m.file.url }}" class="btn btn-navy btn-sm" download>↓</a>
+            </div>
+          </div>
+        {% empty %}
+          <p class="notice-meta">Notes have not been uploaded yet.</p>
+        {% endfor %}
+      </div>
+
+      <div class="card material-group">
+        <h4><span aria-hidden="true">📘</span> Syllabus</h4>
+        <span class="heading-rule"></span>
+        {% for m in grouped.syllabus %}
+          <div class="material-file">
+            <div class="material-meta">
+              <strong>{{ m.title }}</strong>
+              <small>{{ m.file_ext }}{% if m.file_size_display %} &middot; {{ m.file_size_display }}{% endif %}</small>
+            </div>
+            <div class="material-actions">
+              <a href="{{ m.file.url }}" target="_blank" rel="noopener" class="mini-link" title="Open in new tab">View ↗</a>
+              <a href="{{ m.file.url }}" class="btn btn-navy btn-sm" download>↓</a>
+            </div>
+          </div>
+        {% empty %}
+          <p class="notice-meta">Syllabus has not been uploaded yet.</p>
+        {% endfor %}
+      </div>
+
+      <div class="card material-group">
+        <h4><span aria-hidden="true">🗂️</span> Previous Year Papers</h4>
+        <span class="heading-rule"></span>
+        {% for m in grouped.pyq %}
+          <div class="material-file">
+            <div class="material-meta">
+              <strong>{{ m.title }}</strong>
+              <small>{{ m.file_ext }}{% if m.file_size_display %} &middot; {{ m.file_size_display }}{% endif %}</small>
+            </div>
+            <div class="material-actions">
+              <a href="{{ m.file.url }}" target="_blank" rel="noopener" class="mini-link" title="Open in new tab">View ↗</a>
+              <a href="{{ m.file.url }}" class="btn btn-navy btn-sm" download>↓</a>
+            </div>
+          </div>
+        {% empty %}
+          <p class="notice-meta">Previous year papers have not been uploaded yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div style="margin-top:28px;">
+      <a href="{% url 'course_detail' course.slug %}" class="btn btn-ghost">← Back to {{ course.name }}</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

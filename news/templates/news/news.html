@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% block title %}News &amp; Events{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="shell">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'home' %}">Home</a> <span aria-hidden="true">/</span> <span class="current">News &amp; Events</span>
+    </nav>
+    <h1>News, Events &amp; Gallery</h1>
+    <p class="lede">Stay updated with official circulars, upcoming campus events, and memorable moments at {{ site.school_name }}.</p>
+  </div>
+</section>
+
+<!-- Notices -->
+<section class="section" id="notices">
+  <div class="shell">
+    <div class="section-split-head">
+      <div>
+        <span class="eyebrow">CIRCULARS &amp; UPDATES</span>
+        <h2>Official Notices</h2>
+        <span class="heading-rule"></span>
+      </div>
+      {% if notice_categories|length > 1 %}
+        <div class="pill-group" role="group" aria-label="Filter notices by category">
+          <button type="button" class="filter-pill active" data-notice-filter="">All</button>
+          {% for val, label in notice_categories %}
+            <button type="button" class="filter-pill" data-notice-filter="{{ val }}">{{ label }}</button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div id="noticesList">
+      {% for n in notices %}
+        <div class="notice-row reveal" data-notice-card data-category="{{ n.category }}">
+          <div class="notice-date-chip">
+            <span class="nd">{{ n.date|date:"d" }}</span>
+            <span class="nm">{{ n.date|date:"M" }}</span>
+          </div>
+          <div class="info">
+            <div class="notice-top-tags">
+              <span class="tag">{{ n.get_category_display }}</span>
+              <span class="notice-meta">{{ n.date|date:"d M Y" }} &middot; {{ n.issued_by }}</span>
+            </div>
+            <h4>{{ n.title }}</h4>
+            {% if n.summary %}<p class="notice-summary">{{ n.summary }}</p>{% endif %}
+          </div>
+          <div class="notice-actions">
+            {% if n.pdf %}
+              <a href="{{ n.pdf.url }}" target="_blank" rel="noopener" class="mini-link">View ↗</a>
+              <a href="{{ n.pdf.url }}" class="btn btn-navy btn-sm" download>⬇ PDF{% if n.file_size_display %} ({{ n.file_size_display }}){% endif %}</a>
+            {% elif n.image %}
+              <a href="{{ n.image.url }}" target="_blank" rel="noopener" class="mini-link">View ↗</a>
+              <a href="{{ n.image.url }}" class="btn btn-navy btn-sm" download>⬇ Download</a>
+            {% endif %}
+          </div>
+        </div>
+      {% empty %}
+        <div class="placeholder-card">
+          <div class="icon">📭</div>
+          <h3>No notices yet</h3>
+          <p>Official notices added from the admin panel will appear here.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Events -->
+<section class="section section-alt" id="events">
+  <div class="shell">
+    <div class="section-split-head">
+      <div>
+        <span class="eyebrow">CALENDAR</span>
+        <h2>Upcoming Events</h2>
+        <span class="heading-rule"></span>
+      </div>
+      <p class="notice-meta" style="max-width:340px;">Workshops, symposiums, hackathons, and expert lectures across the semester.</p>
+    </div>
+
+    <div class="grid grid-3">
+      {% for e in events %}
+        <article class="event-card reveal">
+          <div class="event-media">
+            {% if e.image %}
+              <img src="{{ e.image.url }}" alt="{{ e.title }}" loading="lazy">
+            {% else %}
+              <div class="event-media-fallback">🎓</div>
+            {% endif %}
+            <div class="event-date-float">
+              <span class="d">{{ e.date|date:"d" }}</span>
+              <span class="my">{{ e.date|date:"M Y" }}</span>
+            </div>
+          </div>
+          <div class="event-body">
+            {% if e.category %}<span class="tag" style="margin-bottom:8px;">{{ e.category }}</span>{% endif %}
+            <h4>{{ e.title }}</h4>
+            {% if e.description %}<p class="event-desc">{{ e.description|truncatewords:22 }}</p>{% endif %}
+            <div class="event-meta-list">
+              {% if e.location %}<span>📍 {{ e.location }}</span>{% endif %}
+              {% if e.time_label %}<span>🕐 {{ e.time_label }}</span>{% endif %}
+            </div>
+            {% if e.registration_url %}
+              <a href="{{ e.registration_url }}" target="_blank" rel="noopener" class="btn btn-gold btn-sm" style="margin-top:12px;">Register Now ↗</a>
+            {% endif %}
+          </div>
+        </article>
+      {% empty %}
+        <div class="placeholder-card" style="grid-column:1 / -1;">
+          <div class="icon">🗓️</div>
+          <h3>No upcoming events</h3>
+          <p>Events added from the admin panel will appear here automatically.</p>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if past_events %}
+      <div class="past-events-block">
+        <h3 style="margin-top:44px;margin-bottom:16px;">Recent Past Events</h3>
+        <div class="grid grid-3">
+          {% for e in past_events %}
+            <div class="past-event-row">
+              <span class="past-date">{{ e.date|date:"d M Y" }}</span>
+              <strong>{{ e.title }}</strong>
+              {% if e.location %}<small>📍 {{ e.location }}</small>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if site.academic_calendar_pdf %}
+      <div class="cta-strip" style="margin-top:32px;">
+        <div>
+          <h3 style="margin-bottom:4px;">Download the Academic Calendar</h3>
+          <p style="margin:0;color:var(--ink-soft);">Keep track of exam windows, holidays, and departmental activities.</p>
+        </div>
+        <a href="{{ site.academic_calendar_pdf.url }}" class="btn btn-navy" download>⬇ Academic Calendar{% if site.calendar_size %} ({{ site.calendar_size }}){% endif %}</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Gallery -->
+<section class="section" id="gallery">
+  <div class="shell">
+    <div class="section-split-head">
+      <div>
+        <span class="eyebrow">CAMPUS LIFE</span>
+        <h2>Photo &amp; Video Gallery</h2>
+        <span class="heading-rule"></span>
+      </div>
+      {% if album_categories|length > 1 %}
+        <div class="pill-group" role="group" aria-label="Filter gallery by category">
+          <button type="button" class="filter-pill active" data-gallery-filter="">All</button>
+          {% for val, label in album_categories %}
+            <button type="button" class="filter-pill" data-gallery-filter="{{ val }}">{{ label }}</button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="gallery-grid" id="galleryGrid">
+      {% for a in albums %}
+        {{ a.media_items|json_script:a.json_id }}
+        <button type="button" class="gallery-item reveal" data-album-json="{{ a.json_id }}" data-album-cat="{{ a.obj.category }}" aria-label="Open album: {{ a.obj.title }}">
+          {% if a.has_image_cover %}
+            <img src="{{ a.cover_url }}" alt="{{ a.obj.title }}" loading="lazy">
+          {% elif a.first_video_url %}
+            <video src="{{ a.first_video_url }}" muted preload="metadata"></video>
+          {% endif %}
+          <span class="gallery-cat-badge">{{ a.obj.get_category_display }}</span>
+          {% if a.count > 1 %}<span class="gallery-count">{{ a.count }} items</span>{% endif %}
+          <div class="gallery-caption">
+            <h4>{{ a.obj.title }}</h4>
+            {% if a.obj.description %}<span>{{ a.obj.description }}</span>{% endif %}
+          </div>
+        </button>
+      {% empty %}
+        <div class="placeholder-card" style="grid-column:1 / -1;">
+          <div class="icon">🖼️</div>
+          <h3>Gallery is empty</h3>
+          <p>Create albums and upload photos or videos from the admin panel.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Upgraded Accessible Lightbox (supports images + videos + captions + keyboard) -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Gallery viewer">
+  <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close viewer">×</button>
+  <button class="carousel-arrow prev" id="lightboxPrev" type="button" aria-label="Previous item">‹</button>
+  <div class="lightbox-stage">
+    <img src="" alt="" id="lightboxImg">
+    <video src="" controls id="lightboxVideo" style="display:none;"></video>
+    <div class="lightbox-bar">
+      <span id="lightboxCaption"></span>
+      <span id="lightboxCounter"></span>
+    </div>
+  </div>
+  <button class="carousel-arrow next" id="lightboxNext" type="button" aria-label="Next item">›</button>
+</div>
+
+{% endblock %}

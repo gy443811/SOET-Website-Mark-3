@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<!-- Hero Banner -->
+<section class="hero hero-home" {% if site.hero_image %}style="background-image:url('{{ site.hero_image.url }}');"{% endif %}>
+  <div class="hero-scrim" aria-hidden="true"></div>
+  <div class="shell hero-inner">
+    <span class="hero-pill">{{ site.university_name }} &middot; Jhajjar, Haryana</span>
+    <h1>{{ site.hero_title }}</h1>
+    <p class="lede">{{ site.hero_subtitle }}</p>
+    <div class="hero-actions">
+      <a href="{% url 'academics' %}" class="btn btn-gold">Explore Programmes →</a>
+      <a href="{% url 'people' %}" class="btn btn-outline">Meet Our Faculty</a>
+    </div>
+  </div>
+</section>
+
+<!-- Institutional Stats Strip -->
+<section class="stats-band" aria-label="Department snapshot">
+  <div class="shell">
+    <div class="stats-grid reveal">
+      <div class="stat-item">
+        <span class="stat-num">{{ stats.programmes }}+</span>
+        <span class="stat-label">Engineering Programmes</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">{{ stats.faculty }}+</span>
+        <span class="stat-label">Dedicated Faculty</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">{{ stats.committees }}</span>
+        <span class="stat-label">Governance Committees</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">{% if stats.labs %}{{ stats.labs }}{% else %}Modern{% endif %}</span>
+        <span class="stat-label">Labs &amp; Showcases</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About the Department -->
+<section class="section">
+  <div class="shell about-flex reveal">
+    <div class="text">
+      <span class="eyebrow">WHO WE ARE</span>
+      <h2>About the Department</h2>
+      <span class="heading-rule"></span>
+      <p class="lead-copy">{{ site.about_short_text }}</p>
+      <ul class="pillar-list">
+        <li><span class="pillar-check">✓</span> Industry-aligned B.Tech curriculum &amp; emerging specializations</li>
+        <li><span class="pillar-check">✓</span> Hands-on laboratory learning, hackathons &amp; live prototypes</li>
+        <li><span class="pillar-check">✓</span> Mentorship-driven faculty guiding research &amp; career readiness</li>
+      </ul>
+      <div class="inline-actions">
+        <a href="{% url 'about' %}" class="btn btn-navy">Read More About SOET</a>
+        <a href="{% url 'about' %}#vision-mission" class="btn btn-ghost">Vision &amp; Mission</a>
+      </div>
+    </div>
+    {% if site.about_image %}
+    <div class="media framed-media">
+      <img src="{{ site.about_image.url }}" alt="Students in classroom at {{ site.school_name }}" loading="lazy">
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Featured Programmes -->
+{% if featured_courses %}
+<section class="section section-alt">
+  <div class="shell">
+    <div class="section-split-head">
+      <div>
+        <span class="eyebrow">ACADEMICS</span>
+        <h2>Undergraduate Programmes</h2>
+        <span class="heading-rule"></span>
+      </div>
+      <a href="{% url 'academics' %}" class="btn btn-ghost">View All {{ stats.programmes }} Programmes →</a>
+    </div>
+    <div class="grid grid-3">
+      {% for course in featured_courses %}
+        <a href="{% url 'course_detail' course.slug %}" class="programme-tile reveal">
+          <div class="programme-tile-top">
+            <span class="badge badge-navy">{{ course.degree_type }}</span>
+            {% if course.code %}<span class="branch-code">Code {{ course.code }}</span>{% endif %}
+          </div>
+          <h3>{{ course.name }}</h3>
+          <p>{{ course.full_name }}</p>
+          <div class="programme-tile-foot">
+            <span>{{ course.duration_years }} &middot; {{ course.duration_semesters }} Sem</span>
+            <span class="tile-arrow">Explore →</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Dean's Message -->
+{% if dean %}
+<section class="section">
+  <div class="shell">
+    <span class="eyebrow">FROM THE LEADERSHIP</span>
+    <h2>Message from the Dean</h2>
+    <span class="heading-rule"></span>
+    <div class="dean-showcase reveal">
+      <div class="dean-photo-wrap">
+        {% if dean.photo %}
+          <img src="{{ dean.photo.url }}" alt="{{ dean.name }}" class="dean-photo" loading="lazy">
+        {% else %}
+          <div class="initials-avatar xl">{{ dean.initials }}</div>
+        {% endif %}
+      </div>
+      <div class="dean-content">
+        {% if dean.message %}
+          <blockquote class="dean-quote">“{{ dean.message }}”</blockquote>
+        {% endif %}
+        <div class="dean-meta-bar">
+          <div>
+            <h3>{{ dean.name }}</h3>
+            <p class="dean-role">{{ dean.designation }}</p>
+            {% if dean.qualification or dean.experience_years %}
+              <div class="meta-chips">
+                {% if dean.qualification %}<span class="badge badge-soft">{{ dean.qualification }}</span>{% endif %}
+                {% if dean.experience_years %}<span class="badge badge-gold">{{ dean.experience_years }} Experience</span>{% endif %}
+              </div>
+            {% endif %}
+          </div>
+          <a href="{% url 'people' %}#leadership" class="btn btn-ghost">Full Profile →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Notices & Upcoming Events -->
+<section class="section section-alt">
+  <div class="shell grid grid-2 pulse-grid">
+    <div>
+      <div class="section-compact-head">
+        <div>
+          <span class="eyebrow">ANNOUNCEMENTS</span>
+          <h2>Latest Notices</h2>
+          <span class="heading-rule"></span>
+        </div>
+      </div>
+      {% for n in notices %}
+        <div class="notice-row reveal">
+          <div class="notice-date-chip">
+            <span class="nd">{{ n.date|date:"d" }}</span>
+            <span class="nm">{{ n.date|date:"M" }}</span>
+          </div>
+          <div class="info">
+            <div class="notice-top-tags">
+              <span class="tag">{{ n.get_category_display }}</span>
+              <span class="notice-meta">{{ n.issued_by }}</span>
+            </div>
+            <h4>{{ n.title }}</h4>
+          </div>
+          {% if n.pdf %}
+            <a href="{{ n.pdf.url }}" class="btn-icon-link" title="Download PDF" download>PDF ↓</a>
+          {% elif n.image %}
+            <a href="{{ n.image.url }}" class="btn-icon-link" title="Download Notice" download>View ↓</a>
+          {% endif %}
+        </div>
+      {% empty %}
+        <div class="empty-inline">No notices published yet.</div>
+      {% endfor %}
+      <a href="{% url 'news' %}#notices" class="btn btn-navy" style="margin-top:8px;">View All Notices →</a>
+    </div>
+
+    <div>
+      <div class="section-compact-head">
+        <div>
+          <span class="eyebrow">HAPPENINGS</span>
+          <h2>Upcoming Events</h2>
+          <span class="heading-rule"></span>
+        </div>
+      </div>
+      <div class="home-events">
+        {% for e in events %}
+          <a href="{% url 'news' %}#events" class="home-event reveal">
+            <div class="date-chip">
+              <span class="d">{{ e.date|date:"d" }}</span>
+              <span class="my">{{ e.date|date:"M Y" }}</span>
+            </div>
+            <div class="home-event-body">
+              <h4>{{ e.title }}</h4>
+              {% if e.category %}<div class="event-cat">{{ e.category }}</div>{% endif %}
+              <div class="event-meta">
+                {% if e.location %}<span>📍 {{ e.location }}</span>{% endif %}
+                {% if e.time_label %}<span>🕐 {{ e.time_label }}</span>{% endif %}
+              </div>
+            </div>
+          </a>
+        {% empty %}
+          <div class="empty-inline">No upcoming events scheduled right now. Check back soon!</div>
+        {% endfor %}
+      </div>
+      <a href="{% url 'news' %}#events" class="btn btn-ghost" style="margin-top:16px;">View Event Calendar →</a>
+    </div>
+  </div>
+</section>
+
+<!-- Department Highlights -->
+<section class="section">
+  <div class="shell">
+    <div class="section-split-head">
+      <div>
+        <span class="eyebrow">WHAT SETS US APART</span>
+        <h2>Department Highlights</h2>
+        <span class="heading-rule"></span>
+      </div>
+      <a href="{% url 'news' %}#gallery" class="btn btn-ghost">Explore Gallery →</a>
+    </div>
+    <div class="grid grid-3">
+      {% for h in highlights %}
+        <article class="highlight-card reveal">
+          {% if h.image %}
+            <div class="highlight-media">
+              <img src="{{ h.image.url }}" alt="{{ h.title }}" loading="lazy">
+            </div>
+          {% endif %}
+          <div class="highlight-body">
+            <h3>{{ h.title }}</h3>
+            <p>{{ h.description }}</p>
+            {% if h.link_url %}
+              <a href="{{ h.link_url }}" class="text-link">Explore <span>→</span></a>
+            {% endif %}
+          </div>
+        </article>
+      {% empty %}
+        <p class="notice-meta">Highlights will appear here once added from the admin panel.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Academic Resources CTA Band -->
+<section class="cta-banner">
+  <div class="shell cta-banner-inner reveal">
+    <div>
+      <span class="eyebrow eyebrow-light">STUDENT RESOURCES</span>
+      <h2>Syllabus, Notes &amp; Academic Calendar</h2>
+      <p>Access semester-wise study material, previous year papers, and official schedules anytime.</p>
+    </div>
+    <div class="hero-actions">
+      <a href="{% url 'academics' %}" class="btn btn-gold">Browse Study Material</a>
+      {% if site.academic_calendar_pdf %}
+        <a href="{{ site.academic_calendar_pdf.url }}" class="btn btn-outline" download>Academic Calendar PDF</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}

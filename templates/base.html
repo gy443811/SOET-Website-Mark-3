@@ -1,0 +1,232 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}{{ site.school_name }}{% endblock %} — {{ site.university_name }}</title>
+<meta name="description" content="{% block meta_description %}{{ site.school_name }} at {{ site.university_name }} — {{ site.tagline }}{% endblock %}">
+<meta property="og:title" content="{{ site.school_name }} — {{ site.university_name }}">
+<meta property="og:description" content="{{ site.tagline }}">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<!-- Slim Institutional Utility Bar -->
+<div class="utility-bar">
+  <div class="shell utility-inner">
+    <div class="utility-left">
+      <a href="tel:{{ site.phone_primary|cut:' ' }}" class="utility-item">
+        <span aria-hidden="true">☎</span> {{ site.phone_primary }}
+      </a>
+      <a href="mailto:{{ site.email }}" class="utility-item utility-hide-sm">
+        <span aria-hidden="true">✉</span> {{ site.email }}
+      </a>
+    </div>
+    <div class="utility-right">
+      {% if site.academic_calendar_pdf %}
+        <a href="{{ site.academic_calendar_pdf.url }}" target="_blank" rel="noopener" class="utility-item">Academic Calendar</a>
+      {% endif %}
+      {% if site.admissions_url %}
+        <a href="{{ site.admissions_url }}" target="_blank" rel="noopener" class="utility-cta">Admissions ↗</a>
+      {% endif %}
+      <a href="{% url 'admin:index' %}" class="utility-admin">Admin</a>
+    </div>
+  </div>
+</div>
+
+<!-- Main Brand Header + Sticky Nav -->
+<header class="site-header" id="siteHeader">
+  <div class="shell header-inner">
+    <a href="{% url 'home' %}" class="brand">
+      {% if site.logo %}
+        <img src="{{ site.logo.url }}" alt="{{ site.university_name }} crest" class="brand-logo" width="54" height="54">
+      {% endif %}
+      <span class="brand-text">
+        <span class="brand-university">{{ site.university_name }}</span>
+        <span class="brand-school">{{ site.school_name }}</span>
+      </span>
+    </a>
+
+    <div class="header-meta">
+      <div class="powered-by">
+        <span class="powered-label">{{ site.powered_by_text }}</span>
+        <span class="powered-chip">
+          {% if site.powered_by_logo %}
+            <img src="{{ site.powered_by_logo.url }}" alt="{{ site.powered_by_name }}" class="powered-logo" width="22" height="22">
+          {% endif %}
+          <strong>{{ site.powered_by_name }}</strong>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="site-nav" aria-label="Primary navigation">
+    <div class="shell nav-inner">
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navList">
+        <span></span><span></span><span></span>
+      </button>
+      {% with url_name=request.resolver_match.url_name %}
+      <ul class="nav-list" id="navList">
+        <li>
+          <a href="{% url 'home' %}" class="{% if url_name == 'home' %}active{% endif %}">Home</a>
+        </li>
+
+        <li class="has-dropdown">
+          <a href="{% url 'about' %}" class="{% if url_name == 'about' %}active{% endif %}">About <span class="caret" aria-hidden="true">▾</span></a>
+          <ul class="dropdown">
+            <li><a href="{% url 'about' %}#overview">Overview</a></li>
+            <li><a href="{% url 'about' %}#vision-mission">Vision &amp; Mission</a></li>
+            <li><a href="{% url 'about' %}#labs">Labs &amp; Infrastructure</a></li>
+            <li><a href="{% url 'about' %}#research">Research &amp; Achievements</a></li>
+          </ul>
+        </li>
+
+        <li class="has-dropdown">
+          <a href="{% url 'academics' %}" class="{% if url_name == 'academics' or url_name == 'course_detail' or url_name == 'subject_detail' %}active{% endif %}">Academics <span class="caret" aria-hidden="true">▾</span></a>
+          <ul class="dropdown dropdown-wide">
+            <li class="dropdown-header"><a href="{% url 'academics' %}">All Programmes →</a></li>
+            {% for c in nav_courses %}
+              <li><a href="{% url 'course_detail' c.slug %}">{{ c.name }}</a></li>
+            {% empty %}
+              <li><a href="{% url 'academics' %}">View Programmes</a></li>
+            {% endfor %}
+          </ul>
+        </li>
+
+        <li class="has-dropdown">
+          <a href="{% url 'people' %}" class="{% if url_name == 'people' %}active{% endif %}">People <span class="caret" aria-hidden="true">▾</span></a>
+          <ul class="dropdown">
+            <li><a href="{% url 'people' %}#leadership">Dean &amp; HOD</a></li>
+            <li><a href="{% url 'people' %}#faculty">Faculty Directory</a></li>
+          </ul>
+        </li>
+
+        <li class="has-dropdown">
+          <a href="{% url 'news' %}" class="{% if url_name == 'news' %}active{% endif %}">News &amp; Events <span class="caret" aria-hidden="true">▾</span></a>
+          <ul class="dropdown">
+            <li><a href="{% url 'news' %}#notices">Official Notices</a></li>
+            <li><a href="{% url 'news' %}#events">Upcoming Events</a></li>
+            <li><a href="{% url 'news' %}#gallery">Campus Gallery</a></li>
+          </ul>
+        </li>
+
+        <li class="has-dropdown">
+          <a href="{% url 'committees' %}" class="{% if url_name == 'committees' %}active{% endif %}">Committees <span class="caret" aria-hidden="true">▾</span></a>
+          <ul class="dropdown">
+            {% for c in nav_committees %}
+              <li><a href="{% url 'committees' %}?c={{ c.slug }}">{{ c.name }}</a></li>
+            {% empty %}
+              <li><a href="{% url 'committees' %}">All Committees</a></li>
+            {% endfor %}
+          </ul>
+        </li>
+      </ul>
+      {% endwith %}
+    </div>
+  </nav>
+</header>
+
+<main id="main-content">
+{% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <div class="footer-col footer-brand-col">
+      <div class="footer-brand-row">
+        {% if site.logo %}
+          <img src="{{ site.logo.url }}" alt="{{ site.university_name }} crest" class="footer-crest" width="46" height="46">
+        {% endif %}
+        <div>
+          <h3>{{ site.university_name }}</h3>
+          <p class="footer-school">{{ site.school_name }}</p>
+        </div>
+      </div>
+      <p class="footer-tagline">{{ site.tagline }}</p>
+      <p class="footer-powered">
+        {{ site.powered_by_text }}
+        {% if site.powered_by_logo %}<img src="{{ site.powered_by_logo.url }}" alt="" class="powered-logo small" width="20" height="20">{% endif %}
+        <strong>{{ site.powered_by_name }}</strong>
+      </p>
+      {% if site.facebook_url or site.instagram_url or site.linkedin_url or site.youtube_url %}
+        <div class="footer-socials">
+          {% if site.facebook_url %}<a href="{{ site.facebook_url }}" target="_blank" rel="noopener" aria-label="Facebook">f</a>{% endif %}
+          {% if site.instagram_url %}<a href="{{ site.instagram_url }}" target="_blank" rel="noopener" aria-label="Instagram">ig</a>{% endif %}
+          {% if site.linkedin_url %}<a href="{{ site.linkedin_url }}" target="_blank" rel="noopener" aria-label="LinkedIn">in</a>{% endif %}
+          {% if site.youtube_url %}<a href="{{ site.youtube_url }}" target="_blank" rel="noopener" aria-label="YouTube">yt</a>{% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><a href="{% url 'about' %}">About SOET</a></li>
+        <li><a href="{% url 'academics' %}">Programmes &amp; Syllabus</a></li>
+        <li><a href="{% url 'people' %}">Faculty &amp; Leadership</a></li>
+        <li><a href="{% url 'news' %}">Notices, Events &amp; Gallery</a></li>
+        <li><a href="{% url 'committees' %}">Committees &amp; Cells</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Top Programmes</h4>
+      <ul>
+        {% for c in nav_courses|slice:":6" %}
+          <li><a href="{% url 'course_detail' c.slug %}">{{ c.name }}</a></li>
+        {% empty %}
+          <li><a href="{% url 'academics' %}">Explore Academics</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Campus Contact</h4>
+      <ul class="footer-contact">
+        <li>
+          <span class="fc-icon" aria-hidden="true">📍</span>
+          <span>
+            {{ site.address }}
+            {% if site.campus_map_url %}
+              <br><a href="{{ site.campus_map_url }}" target="_blank" rel="noopener" class="footer-inline-link">View on Map ↗</a>
+            {% endif %}
+          </span>
+        </li>
+        <li>
+          <span class="fc-icon" aria-hidden="true">☎</span>
+          <span>
+            <a href="tel:{{ site.phone_primary|cut:' ' }}">{{ site.phone_primary }}</a>
+            {% if site.phone_secondary %}<br><a href="tel:{{ site.phone_secondary|cut:' ' }}">{{ site.phone_secondary }}</a>{% endif %}
+          </span>
+        </li>
+        <li>
+          <span class="fc-icon" aria-hidden="true">✉</span>
+          <a href="mailto:{{ site.email }}">{{ site.email }}</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="shell footer-bottom-inner">
+      <span>© {% now "Y" %} {{ site.university_name }}. All rights reserved.</span>
+      <span>{{ site.footer_note }}</span>
+    </div>
+  </div>
+</footer>
+
+<button class="back-to-top" id="backToTop" type="button" aria-label="Back to top">↑</button>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

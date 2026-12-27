@@ -1,0 +1,59 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/admin_custom.css' %}">
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} login soet-login-page{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div class="soet-login-card">
+  <div class="soet-login-brand">
+    {% if site.logo %}
+      <img src="{{ site.logo.url }}" alt="{{ site.university_name }}" class="soet-login-logo">
+    {% endif %}
+    <h1>{{ site.university_name|default:"Sanskaram University" }}</h1>
+    <p>{{ site.school_name|default:"School of Engineering & Technology" }} &mdash; Content Portal</p>
+  </div>
+
+  {% if form.errors and not form.non_field_errors %}
+    <p class="errornote">
+      {% blocktranslate count counter=form.errors.items|length %}Please correct the error below.{% plural %}Please correct the errors below.{% endblocktranslate %}
+    </p>
+  {% endif %}
+  {% if form.non_field_errors %}
+    {% for error in form.non_field_errors %}
+      <p class="errornote">{{ error }}</p>
+    {% endfor %}
+  {% endif %}
+
+  <form action="{{ app_path }}" method="post" id="login-form" class="soet-login-form">
+    {% csrf_token %}
+    <div class="form-row">
+      {{ form.username.errors }}
+      <label for="{{ form.username.id_for_label }}">Username</label>
+      {{ form.username }}
+    </div>
+    <div class="form-row">
+      {{ form.password.errors }}
+      <label for="{{ form.password.id_for_label }}">Password</label>
+      {{ form.password }}
+      <input type="hidden" name="next" value="{{ next }}">
+    </div>
+    <div class="submit-row">
+      <input type="submit" value="Sign in to Dashboard" class="soet-login-submit">
+    </div>
+  </form>
+
+  <div class="soet-login-footer">
+    <a href="{% url 'home' %}">← Back to Website</a>
+  </div>
+</div>
+{% endblock %}

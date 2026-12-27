@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ course.name }}{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="shell">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'home' %}">Home</a> <span aria-hidden="true">/</span>
+      <a href="{% url 'academics' %}">Academics</a> <span aria-hidden="true">/</span>
+      <span class="current">{{ course.name }}</span>
+    </nav>
+    <h1>{{ course.name }}</h1>
+    <p class="lede">{{ course.full_name }}</p>
+    <div class="hero-meta-pills">
+      <span class="hero-stat-pill">{{ course.degree_type }}</span>
+      <span class="hero-stat-pill">{{ course.duration_years }} &middot; {{ course.duration_semesters }} Semesters</span>
+      {% if course.code %}<span class="hero-stat-pill">Branch Code {{ course.code }}</span>{% endif %}
+      <span class="hero-stat-pill">{{ subjects|length }} Subject{{ subjects|pluralize }}</span>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    {% if course.description %}
+      <div class="card" style="margin-bottom:32px;border-left:4px solid var(--gold);">
+        <p style="margin:0;color:var(--ink);">{{ course.description }}</p>
+      </div>
+    {% endif %}
+
+    <div class="section-split-head">
+      <div>
+        <span class="eyebrow">CURRICULUM</span>
+        <h2>Subjects by Semester</h2>
+        <span class="heading-rule"></span>
+      </div>
+      {% if semesters|length > 1 %}
+        <div class="pill-group" role="group" aria-label="Filter by semester">
+          <button type="button" class="filter-pill active" data-sem-filter="">All Semesters</button>
+          {% for sem in semesters %}
+            <button type="button" class="filter-pill" data-sem-filter="{{ sem }}">Sem {{ sem }}</button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    {% regroup subjects by semester as semester_list %}
+    {% for sem in semester_list %}
+      <div class="semester-block" data-sem-block="{{ sem.grouper }}">
+        <h3 class="semester-heading">Semester {{ sem.grouper }}</h3>
+        {% for subject in sem.list %}
+          <a href="{% url 'subject_detail' course.slug subject.slug %}" class="subject-row reveal">
+            <div>
+              <strong>{{ subject.name }}</strong>
+              <div class="subject-submeta">
+                {% if subject.code %}<span class="branch-code">{{ subject.code }}</span>{% endif %}
+                {% if subject.credits %}<span>{{ subject.credits }} Credits</span>{% endif %}
+                <span>{{ subject.material_count }} material file{{ subject.material_count|pluralize }}</span>
+              </div>
+            </div>
+            <span class="btn btn-ghost">Notes, Syllabus &amp; PYQs →</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% empty %}
+      <div class="placeholder-card">
+        <div class="icon">📚</div>
+        <h3>Subjects coming soon</h3>
+        <p>Add subjects for {{ course.name }} from the admin panel.</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% endblock %}

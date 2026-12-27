@@ -1,0 +1,149 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static admin_dashboard log %}
+
+{% block coltype %}colMS{% endblock %}
+{% block bodyclass %}{{ block.super }} dashboard soet-dashboard{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+
+{% block content %}
+{% soet_admin_stats as dash %}
+{% get_admin_log 8 as admin_log %}
+
+<div class="soet-adm-hero">
+  <div>
+    <p class="soet-adm-eyebrow">WELCOME BACK, {{ request.user.get_full_name|default:request.user.username|upper }}</p>
+    <h1>Department Content Dashboard</h1>
+    <p class="soet-adm-subtitle">Manage branding, academic programmes, faculty, notices, events, gallery, and governance committees from one organized console.</p>
+  </div>
+  <div class="soet-adm-hero-actions">
+    <a href="{% url 'home' %}" target="_blank" rel="noopener" class="soet-adm-btn-gold">Open Live Website ↗</a>
+  </div>
+</div>
+
+<!-- KPI Summary Cards -->
+<div class="soet-adm-kpis">
+  {% for card in dash.cards %}
+    <a href="{{ card.url }}" class="soet-adm-kpi soet-adm-kpi-{{ card.accent }}">
+      <span class="soet-adm-kpi-label">{{ card.title }}</span>
+      <span class="soet-adm-kpi-value">{{ card.value }}</span>
+      <span class="soet-adm-kpi-sub">{{ card.sub }}</span>
+    </a>
+  {% endfor %}
+</div>
+
+<!-- Quick Actions -->
+<div class="soet-adm-section">
+  <div class="soet-adm-section-head">
+    <h2>Quick Actions</h2>
+    <span>Common content tasks in one click</span>
+  </div>
+  <div class="soet-adm-quick-grid">
+    {% for qa in dash.quick_actions %}
+      <a href="{{ qa.url }}" class="soet-adm-quick-btn">
+        <span class="soet-adm-quick-icon">{{ qa.icon }}</span>
+        <span>{{ qa.label }}</span>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
+{% if dash.alerts %}
+<div class="soet-adm-section soet-adm-alerts-box">
+  <div class="soet-adm-section-head">
+    <h2>Content Readiness Checklist</h2>
+    <span>{{ dash.alerts|length }} item(s) ready to update</span>
+  </div>
+  <ul class="soet-adm-alert-list">
+    {% for alert in dash.alerts %}
+      <li>
+        <a href="{{ alert.url }}" class="soet-adm-alert soet-adm-alert-{{ alert.level }}">
+          <span class="soet-adm-alert-dot"></span>
+          <span>{{ alert.label }}</span>
+          <span class="soet-adm-alert-go">Update →</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<!-- Main Organized Sections Grid -->
+<div class="soet-adm-main-grid">
+  <div class="soet-adm-apps-col">
+    <div class="soet-adm-section-head">
+      <h2>Content Sections</h2>
+      <span>Sorted by daily workflow priority</span>
+    </div>
+    <div class="soet-adm-app-grid">
+      {% for app in app_list|sort_admin_apps %}
+        <div class="soet-adm-app-card">
+          <div class="soet-adm-app-header">
+            <span class="soet-adm-app-icon">{{ app.icon }}</span>
+            <div>
+              <h3>{{ app.name }}</h3>
+              {% if app.description %}<p>{{ app.description }}</p>{% endif %}
+            </div>
+          </div>
+          <ul class="soet-adm-model-list">
+            {% for model in app.models %}
+              <li>
+                <span class="soet-adm-model-name">
+                  {% if model.admin_url %}
+                    <a href="{{ model.admin_url }}">{{ model.name }}</a>
+                  {% else %}
+                    {{ model.name }}
+                  {% endif %}
+                </span>
+                <span class="soet-adm-model-actions">
+                  {% if model.add_url %}
+                    <a href="{{ model.add_url }}" class="soet-adm-mini-add">+ Add</a>
+                  {% endif %}
+                  {% if model.admin_url %}
+                    <a href="{{ model.admin_url }}" class="soet-adm-mini-manage">Manage</a>
+                  {% endif %}
+                </span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% empty %}
+        <p>{% translate "You don't have permission to view or edit anything." %}</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Recent Activity Timeline -->
+  <aside class="soet-adm-activity-col">
+    <div class="soet-adm-card-box">
+      <div class="soet-adm-section-head">
+        <h2>Recent Activity</h2>
+        <span>Latest edits</span>
+      </div>
+      {% if admin_log %}
+        <ul class="soet-adm-log-list">
+          {% for entry in admin_log %}
+            <li class="soet-adm-log-item">
+              <span class="soet-adm-log-badge {% if entry.is_addition %}add{% elif entry.is_change %}chg{% elif entry.is_deletion %}del{% endif %}">
+                {% if entry.is_addition %}Added{% elif entry.is_change %}Edited{% else %}Removed{% endif %}
+              </span>
+              <div class="soet-adm-log-body">
+                {% if entry.is_deletion or not entry.get_admin_url %}
+                  <strong>{{ entry.object_repr }}</strong>
+                {% else %}
+                  <a href="{{ entry.get_admin_url }}"><strong>{{ entry.object_repr }}</strong></a>
+                {% endif %}
+                <small>
+                  {{ entry.content_type.name|capfirst }} &middot; {{ entry.action_time|timesince }} ago
+                </small>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="soet-adm-muted">{% translate 'None available' %}</p>
+      {% endif %}
+    </div>
+  </aside>
+</div>
+{% endblock %}
